@@ -1,12 +1,23 @@
-from fastapi import FastAPI, File, HTTPException, UploadFile
-from fastapi.middleware.cors import CORSMiddleware
-
 from blockchain import (
     compute_sha256_hex,
     get_network_status,
     verify_by_cert_id,
     verify_by_doc_hash,
 )
+from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
+import os
+from fastapi import FastAPI, File, HTTPException, Query, UploadFile
+# sesuaikan dengan nama objek di blockchain.py
+from blockchain import contract, w3
+from indexer import EventIndexer
+
+event_indexer = EventIndexer(
+    w3=w3,
+    contract=contract,
+    deploy_block=int(os.getenv("DEPLOY_BLOCK", "0")),
+)
+
 
 app = FastAPI(
     title="VeriChain Verification API",
@@ -73,3 +84,12 @@ def verify_certificate_id(cert_id: str):
         return verify_by_cert_id(cert_id)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
+
+
+@app.get("/api/v1/events", tags=["Activity"])
+def get_onchain_events(force: bool = Query(default=False, description="Bypass cache TTL")):
+    try:
+        return event_indexer.sync(force=force)
+    except Exception as exc:
+        raise HTTPException(
+            status_code=502, detail=f"Gagal menyinkronkan log Sepolia: {exc}")

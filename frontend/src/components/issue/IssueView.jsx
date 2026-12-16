@@ -3,6 +3,8 @@ import {
   ArrowUpRight,
   Ban,
   CheckCircle2,
+  FilePlus2,
+  Layers,
   Link2,
   Loader2,
   Wallet,
@@ -11,6 +13,7 @@ import {
 import { ETHERSCAN_BASE_URL } from "../../config/env";
 import { shorten } from "../../utils/format";
 import CopyButton from "../common/CopyButton";
+import BatchIssueForm from "./BatchIssueForm";
 import GovernancePanel from "./GovernancePanel";
 import IssueForm from "./IssueForm";
 import RevokeForm from "./RevokeForm";
@@ -27,6 +30,7 @@ export default function IssueView({
   onShare,
   showToast,
 }) {
+  const [issueMode, setIssueMode] = useState("single"); // "single" | "batch"
   const [txStatus, setTxStatus] = useState(null);
 
   return (
@@ -36,10 +40,32 @@ export default function IssueView({
           <div>
             <h2>Issue New Credential</h2>
             <p className="muted-sm">
-              SHA-256 dihitung lokal di browser; transaksi ditandatangani
-              langsung via MetaMask.
+              {issueMode === "single"
+                ? "SHA-256 dihitung lokal di browser; transaksi ditandatangani langsung via MetaMask."
+                : "Terbitkan banyak sertifikat sekaligus dalam 1 transaksi batch untuk menghemat gas."}
             </p>
           </div>
+
+          {account && isIssuer && (
+            <div className="segmented">
+              <button
+                type="button"
+                className={issueMode === "single" ? "active" : ""}
+                onClick={() => setIssueMode("single")}
+              >
+                <FilePlus2 size={14} />
+                Single
+              </button>
+              <button
+                type="button"
+                className={issueMode === "batch" ? "active" : ""}
+                onClick={() => setIssueMode("batch")}
+              >
+                <Layers size={14} />
+                Batch CSV
+              </button>
+            </div>
+          )}
         </div>
 
         {!account ? (
@@ -68,8 +94,15 @@ export default function IssueView({
               tidak terdaftar sebagai penerbit resmi pada smart contract ini.
             </p>
           </div>
-        ) : (
+        ) : issueMode === "single" ? (
           <IssueForm
+            isPaused={isPaused}
+            onTxStatus={setTxStatus}
+            onSuccess={onRefreshAll}
+            showToast={showToast}
+          />
+        ) : (
+          <BatchIssueForm
             isPaused={isPaused}
             onTxStatus={setTxStatus}
             onSuccess={onRefreshAll}
@@ -94,7 +127,11 @@ export default function IssueView({
             {txStatus.certId && (
               <div className="hash-chip">
                 <div className="kv-copy">
-                  <span className="kv-label">Generated Certificate ID</span>
+                  <span className="kv-label">
+                    {txStatus.batchCount > 1
+                      ? `First Certificate ID (1 of ${txStatus.batchCount})`
+                      : "Generated Certificate ID"}
+                  </span>
                   <div className="row-actions">
                     <CopyButton
                       text={txStatus.certId}

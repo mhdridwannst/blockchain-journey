@@ -755,6 +755,98 @@
   }
 }
 
+/* QR Code & Proof Identity Layout */
+.proof-identity-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.proof-identity-meta {
+  flex: 1;
+  min-width: 0;
+}
+
+.qr-box {
+  flex-shrink: 0;
+  padding: 6px;
+  border-radius: 8px;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  line-height: 0;
+}
+
+/* Batch CSV Issuance */
+.batch-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.batch-errors {
+  background: var(--red-bg);
+  border: 1px solid var(--red-border);
+  color: var(--red-ink);
+  border-radius: 8px;
+  padding: 0.75rem 0.9rem;
+  font-size: 0.78rem;
+}
+
+.batch-errors-title {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 600;
+  margin-bottom: 0.4rem;
+}
+
+.batch-errors ul {
+  padding-left: 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.batch-preview {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.batch-preview-head {
+  padding: 0.55rem 0.8rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-subtle);
+}
+
+.batch-preview-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.batch-preview-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.55rem 0.8rem;
+  font-size: 0.78rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.batch-preview-row:last-child {
+  border-bottom: none;
+}
+
+.batch-preview-more {
+  padding: 0.5rem 0.8rem;
+  text-align: center;
+}
+
 @media print {
   .topbar,
   .page-header,

@@ -9,11 +9,17 @@ import {
   ShieldCheck,
   XCircle,
 } from "lucide-react";
+import { QRCodeSVG } from "qrcode.react";
 import { CONTRACT_ADDRESS } from "../../config/env";
 import { downloadJsonProof, formatUtcShort, shorten } from "../../utils/format";
 import CopyButton from "../common/CopyButton";
 
 export default function ProofCard({ result, latencyMs, onShare, showToast }) {
+  const verifyUrl =
+    result?.cert_id && typeof window !== "undefined"
+      ? `${window.location.origin}${window.location.pathname}?certId=${result.cert_id}`
+      : "";
+
   return (
     <div className="panel receipt-panel">
       <div className="panel-header">
@@ -80,8 +86,27 @@ export default function ProofCard({ result, latencyMs, onShare, showToast }) {
             <span className="mono proof-chain-tag">EVM #11155111</span>
           </div>
 
-          <h3>{result.recipient_name}</h3>
-          <p className="proof-course">{result.course_name}</p>
+          <div className="proof-identity-row">
+            <div className="proof-identity-meta">
+              <h3>{result.recipient_name}</h3>
+              <p className="proof-course">{result.course_name}</p>
+            </div>
+
+            {verifyUrl && (
+              <div
+                className="qr-box"
+                title="Scan untuk memverifikasi sertifikat"
+              >
+                <QRCodeSVG
+                  value={verifyUrl}
+                  size={74}
+                  level="M"
+                  bgColor="#ffffff"
+                  fgColor="#09090b"
+                />
+              </div>
+            )}
+          </div>
 
           <div className="kv-list">
             <div className="kv-row">

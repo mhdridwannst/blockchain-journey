@@ -98,6 +98,37 @@ export async function issueCertificateTx({
   return { txHash: tx.hash, certId };
 }
 
+export async function batchIssueCertificatesTx({ rows, onSubmitted }) {
+  const contract = await getWriteContract();
+
+  const recipientNames = rows.map((r) => r.recipientName);
+  const courseNames = rows.map((r) => r.courseName);
+  const documentHashes = rows.map((r) => r.documentHash);
+  const metadataURIs = rows.map((r) => r.metadataURI);
+
+  const tx = await contract.batchIssueCertificates(
+    recipientNames,
+    courseNames,
+    documentHashes,
+    metadataURIs,
+  );
+  onSubmitted?.(tx.hash);
+
+  const receipt = await tx.wait();
+  const certIds = [];
+  for (const log of receipt.logs) {
+    try {
+      const parsed = contract.interface.parseLog(log);
+      if (parsed?.name === "CertificateIssued") {
+        certIds.push(parsed.args.certId);
+      }
+    } catch {
+      // Abaikan log non-matching
+    }
+  }
+  return { txHash: tx.hash, certIds };
+}
+
 export async function revokeCertificateTx({ certId, reason }) {
   const contract = await getWriteContract();
   const tx = await contract.revokeCertificate(certId, reason);
