@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
-import { fetchHealth } from "../services/api";
-import { fetchPausedState, fetchRegistryEvents } from "../services/contract";
+import { fetchEventsApi, fetchHealth } from "../services/api";
+import { fetchPausedState } from "../services/contract";
 
 export function useProtocol() {
   const [netStatus, setNetStatus] = useState(null);
@@ -25,15 +25,15 @@ export function useProtocol() {
     }
   }, []);
 
-  const refreshEvents = useCallback(async () => {
+  const refreshEvents = useCallback(async (force = false) => {
     setEventsLoading(true);
     setEventsError("");
     try {
-      const list = await fetchRegistryEvents();
+      const list = await fetchEventsApi(force);
       setEvents(list);
     } catch {
       setEventsError(
-        "Gagal memuat event log dari Sepolia RPC. Klik Refresh untuk mencoba lagi.",
+        "Gagal memuat event log dari FastAPI indexer. Klik Refresh untuk mencoba lagi.",
       );
     } finally {
       setEventsLoading(false);
@@ -42,12 +42,13 @@ export function useProtocol() {
 
   const refreshAll = useCallback(() => {
     refreshTelemetry();
-    refreshEvents();
+    refreshEvents(true);
   }, [refreshTelemetry, refreshEvents]);
 
   useEffect(() => {
-    refreshAll();
-  }, [refreshAll]);
+    refreshTelemetry();
+    refreshEvents(false);
+  }, [refreshTelemetry, refreshEvents]);
 
   return {
     netStatus,
@@ -57,6 +58,6 @@ export function useProtocol() {
     eventsLoading,
     eventsError,
     refreshAll,
-    refreshEvents,
+    refreshEvents: () => refreshEvents(true),
   };
 }

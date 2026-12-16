@@ -67,67 +67,6 @@ export async function fetchPausedState() {
   return contract.paused();
 }
 
-export async function fetchRegistryEvents(lookbackBlocks = 9000) {
-  const provider = getReadProvider();
-  const iface = new ethers.Interface(VeriChainArtifact.abi);
-
-  const latestBlock = await provider.getBlockNumber();
-  const fromBlock = Math.max(0, latestBlock - lookbackBlocks);
-
-  const rawLogs = await provider.getLogs({
-    address: CONTRACT_ADDRESS,
-    fromBlock,
-    toBlock: latestBlock,
-  });
-
-  const issued = [];
-  const revoked = [];
-  const revokedSet = new Set();
-
-  for (const log of rawLogs) {
-    try {
-      const parsed = iface.parseLog(log);
-      if (!parsed) continue;
-
-      if (parsed.name === "CertificateRevoked") {
-        revokedSet.add(parsed.args.certId);
-        revoked.push({
-          type: "REVOKED",
-          certId: parsed.args.certId,
-          actor: parsed.args.revokedBy,
-          reason: parsed.args.reason,
-          timestamp: Number(parsed.args.revokedAt),
-          txHash: log.transactionHash,
-          blockNumber: log.blockNumber,
-        });
-      } else if (parsed.name === "CertificateIssued") {
-        issued.push({
-          type: "ISSUED",
-          certId: parsed.args.certId,
-          documentHash: parsed.args.documentHash,
-          actor: parsed.args.issuer,
-          recipientName: parsed.args.recipientName,
-          courseName: parsed.args.courseName,
-          timestamp: Number(parsed.args.issuedAt),
-          txHash: log.transactionHash,
-          blockNumber: log.blockNumber,
-        });
-      }
-    } catch {
-      // Abaikan log yang bukan berasal dari event VeriChain
-    }
-  }
-
-  const enrichedIssued = issued.map((item) => ({
-    ...item,
-    isCurrentlyRevoked: revokedSet.has(item.certId),
-  }));
-
-  return [...enrichedIssued, ...revoked].sort(
-    (a, b) => b.blockNumber - a.blockNumber || b.timestamp - a.timestamp,
-  );
-}
-
 export async function issueCertificateTx({
   recipientName,
   courseName,
