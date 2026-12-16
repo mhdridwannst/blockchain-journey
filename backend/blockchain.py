@@ -19,7 +19,7 @@ if not CONTRACT_ADDRESS:
 
 w3 = Web3(Web3.HTTPProvider(RPC_URL))
 
-ABI_PATH = Path(__file__).parent / "VeriChain.json"
+ABI_PATH = Path(__file__).resolve().parent / "abi" / "VeriChain.json"
 with open(ABI_PATH, "r", encoding="utf-8") as f:
     artifact = json.load(f)
     CONTRACT_ABI = artifact["abi"]

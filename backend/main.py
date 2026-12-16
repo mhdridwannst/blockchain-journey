@@ -18,6 +18,13 @@ event_indexer = EventIndexer(
     deploy_block=int(os.getenv("DEPLOY_BLOCK", "0")),
 )
 
+raw_origins = os.getenv(
+    "ALLOWED_ORIGINS",
+    "http://localhost:5173,http://127.0.0.1:5173",
+)
+allowed_origins = [origin.strip()
+                   for origin in raw_origins.split(",") if origin.strip()]
+
 
 app = FastAPI(
     title="VeriChain Verification API",
@@ -28,9 +35,9 @@ app = FastAPI(
 # Izinkan akses dari Frontend DApp (Fase 4)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
+    allow_origins=allowed_origins,
+    allow_credentials=False,
+    allow_methods=["GET", "POST"],
     allow_headers=["*"],
 )
 

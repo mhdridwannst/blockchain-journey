@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: verichain-api
+    runtime: python
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: SEPOLIA_RPC_URL
+        value: https://ethereum-sepolia-rpc.publicnode.com
+      - key: CONTRACT_ADDRESS
+        value: 0x2DFb841D4a25238eA88160B0791839a33844B13F
+      - key: DEPLOY_BLOCK
+        value: "12340000"
+      - key: ALLOWED_ORIGINS
+        sync: false

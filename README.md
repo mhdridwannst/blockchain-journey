@@ -1,5 +1,7 @@
 # VeriChain
 
+[![VeriChain CI](https://github.com/mhdridwannst/blockchain-journey/actions/workflows/ci.yml/badge.svg)](https://github.com/mhdridwannst/blockchain-journey/actions/workflows/ci.yml)
+
 On-chain credential and document verification protocol built on Ethereum (Sepolia). VeriChain anchors SHA-256 document digests to an immutable smart contract, allowing institutions to issue and revoke credentials non-custodially while enabling third parties to verify authenticity without a crypto wallet or file storage.
 
 - **Network:** Ethereum Sepolia Testnet (`Chain ID: 11155111`)
@@ -176,7 +178,6 @@ Open `http://localhost:5173` in a browser with MetaMask connected to Sepolia.
 
 ## Screenshots
 
-> Add your captures to `docs/screenshots/` to render them below.
 
 |                Public Verification Proof                 |                  On-Chain Activity Explorer                  |
 | :------------------------------------------------------: | :----------------------------------------------------------: |
